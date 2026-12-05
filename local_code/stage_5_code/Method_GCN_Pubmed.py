@@ -69,7 +69,9 @@ class Method_GCN_Pubmed(method, nn.Module):
         self.test_accuracy_history = []
 
         self.gc1 = self.GraphConvolution(500, self.hidden_size)
-        self.gc2 = self.GraphConvolution(self.hidden_size, 3)
+        self.gc2 = self.GraphConvolution(self.hidden_size, self.hidden_size)
+        self.gc3 = self.GraphConvolution(self.hidden_size, self.hidden_size)
+        self.gc4 = self.GraphConvolution(self.hidden_size, 3)
 
 
         self.criterion = nn.CrossEntropyLoss()
@@ -84,9 +86,21 @@ class Method_GCN_Pubmed(method, nn.Module):
             self.dropout,
             training = self.training
         )
+        x = F.relu(self.gc2(x, adj))
+        x = F.dropout(
+            x,
+            self.dropout,
+            training=self.training
+        )
+        x = F.relu(self.gc3(x, adj))
+        x = F.dropout(
+            x,
+            self.dropout,
+            training=self.training
+        )
+        # fourth graph convolution
+        x = self.gc4(x, adj)
 
-        # Second graph convolution
-        x = self.gc2(x, adj)
         return x
 
     def train_model(self, data):
